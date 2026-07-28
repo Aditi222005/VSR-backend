@@ -18,8 +18,8 @@ public class CustomUserDetailsService implements UserDetailsService {
                 .orElseThrow(() -> new UsernameNotFoundException("User not found: " + emailOrUsername));
 
         return org.springframework.security.core.userdetails.User
-                .withUsername(user.getEmail())
-                .password(user.getPassword() == null ? "" : user.getPassword())
+                .withUsername(emailOrUsername)
+                .password(user.getPassword())
                 .roles(user.getRole().name())
                 .build();
     }

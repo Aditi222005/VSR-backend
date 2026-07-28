@@ -1,13 +1,14 @@
 package com.studyroom.backend.dto;
 
 import jakarta.validation.constraints.NotBlank;
-import lombok.Getter;
 
-@Getter
-public class LoginRequest {
+public record LoginRequest(
+
     @NotBlank(message = "Email or username is required")
-    private String emailOrUsername;
+    String emailOrUsername,
 
-    @NotBlank
-    private String password;
+    @NotBlank(message = "Password is required")
+    String password
+
+) {
 }

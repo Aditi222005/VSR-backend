@@ -1,23 +1,34 @@
 package com.studyroom.backend.dto;
 
-import jakarta.validation.constraints.*;
-import lombok.Getter;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
-@Getter
-public class RegisterRequest {
+public record RegisterRequest(
+
     @NotBlank(message = "Name is required")
-    private String name;
+    String name,
 
     @NotBlank(message = "Username is required")
-    private String username;
+    String username,
 
-    @NotBlank @Email(message = "Enter a valid email")
-    private String email;
+    @NotBlank(message = "Email is required")
+    @Email(message = "Enter a valid email")
+    String email,
 
     @NotBlank(message = "Mobile number is required")
-    @Pattern(regexp = "^[0-9]{10}$", message = "Enter a valid 10-digit mobile number")
-    private String mobile;
+    @Pattern(
+        regexp = "^[0-9]{10}$",
+        message = "Enter a valid 10-digit mobile number"
+    )
+    String mobile,
 
-    @NotBlank @Size(min = 6, message = "Password must be at least 6 characters")
-    private String password;
-}
+    @NotBlank(message = "Password is required")
+    @Size(
+        min = 6,
+        message = "Password must be at least 6 characters"
+    )
+    String password
+
+) {}

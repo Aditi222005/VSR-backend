@@ -16,6 +16,7 @@ public class AuthController {
 
     @PostMapping("/register")
     public ResponseEntity<?> register(@Valid @RequestBody RegisterRequest req) {
+    	System.out.println("REGISTER CONTROLLER REACHED");
         authService.register(req);
         return ResponseEntity.ok(Map.of("message", "Registered successfully"));
     }

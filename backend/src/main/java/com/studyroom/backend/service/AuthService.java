@@ -18,30 +18,48 @@ public class AuthService {
     @Autowired private JwtUtil jwtUtil;
 
     public void register(RegisterRequest req) {
-        if (userRepository.existsByEmail(req.getEmail())) {
+
+        if (userRepository.existsByEmail(req.email())) {
             throw new RuntimeException("Email already registered");
         }
-        if (userRepository.existsByUsername(req.getUsername())) {
+
+        if (userRepository.existsByUsername(req.username())) {
             throw new RuntimeException("Username already taken");
         }
+
         User user = new User();
-        user.setName(req.getName());
-        user.setUsername(req.getUsername());
-        user.setEmail(req.getEmail());
-        user.setMobile(req.getMobile());
-        user.setPassword(passwordEncoder.encode(req.getPassword()));
+
+        user.setName(req.name());
+        user.setUsername(req.username());
+        user.setEmail(req.email());
+        user.setMobile(req.mobile());
+        user.setPassword(passwordEncoder.encode(req.password()));
+
         userRepository.save(user);
     }
-
     public AuthResponse login(LoginRequest req) {
-        User user = userRepository.findByUsernameOrEmail(req.getEmailOrUsername(), req.getEmailOrUsername())
+
+        User user = userRepository
+                .findByUsernameOrEmail(
+                        req.emailOrUsername(),
+                        req.emailOrUsername()
+                )
                 .orElseThrow(() -> new RuntimeException("Invalid credentials"));
 
         authenticationManager.authenticate(
-            new UsernamePasswordAuthenticationToken(user.getEmail(), req.getPassword())
+                new UsernamePasswordAuthenticationToken(
+                        req.emailOrUsername(),
+                        req.password()
+                )
         );
 
         String token = jwtUtil.generateToken(user.getEmail());
-        return new AuthResponse(token, user.getName(), user.getRole().name());
+
+        return new AuthResponse(
+                token,
+                user.getName(),
+                user.getRole().name()
+        );
     }
+    
 }
