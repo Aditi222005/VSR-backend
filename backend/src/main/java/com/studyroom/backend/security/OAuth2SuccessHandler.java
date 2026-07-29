@@ -10,9 +10,9 @@ import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 import org.springframework.stereotype.Component;
 
-import com.studyroom.backend.entity.Role;
 import com.studyroom.backend.entity.User;
 import com.studyroom.backend.repository.UserRepository;
+import com.studyroom.backend.util.Role;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
