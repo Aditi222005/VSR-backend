@@ -40,8 +40,9 @@ public class SecurityConfig {
            
             .authorizeHttpRequests(auth -> auth
             	    .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-            	    .requestMatchers("/api/auth/**","/oauth2/**","/login/**").permitAll()
+            	    .requestMatchers("/api/auth/**","/oauth2/**","/login/**","/auth/**","/ws/**").permitAll()
             	    .anyRequest().authenticated()
+            	    
             	)
             .oauth2Login(oauth->oauth.successHandler(oAuth2SuccessHandler))
             
@@ -53,7 +54,10 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOrigins(List.of("http://localhost:4200"));
+        config.setAllowedOriginPatterns(List.of(
+                "http://localhost:4200",
+                "chrome-extension://*"
+        ));
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
         config.setAllowCredentials(true);

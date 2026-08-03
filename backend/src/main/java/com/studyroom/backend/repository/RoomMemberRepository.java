@@ -1,5 +1,6 @@
 package com.studyroom.backend.repository;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -15,4 +16,6 @@ public interface RoomMemberRepository
     );
 
     long countByRoomIdAndActiveTrue(Long roomId);
+
+	List<RoomMember> findByRoomIdAndActiveTrue(Long id);
 }

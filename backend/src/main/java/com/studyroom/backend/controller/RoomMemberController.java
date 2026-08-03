@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.studyroom.backend.dto.JoinRoomResponse;
 import com.studyroom.backend.service.RoomMemberService;
+import com.studyroom.backend.websocket.dto.LeaveRoomResponse;
 
 @RestController
 @RequestMapping("/api/rooms")
@@ -35,6 +36,19 @@ public class RoomMemberController {
 
         JoinRoomResponse response =
                 roomMemberService.joinPublicRoom(
+                        roomId,
+                        principal.getName()
+                );
+
+        return ResponseEntity.ok(response);
+    }
+    @PostMapping("/{roomId}/leave")
+    public ResponseEntity<LeaveRoomResponse> leaveRoom(
+            @PathVariable Long roomId,
+            Principal principal) {
+
+        LeaveRoomResponse response =
+                roomMemberService.leavePublicRoom(
                         roomId,
                         principal.getName()
                 );
