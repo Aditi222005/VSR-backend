@@ -26,6 +26,9 @@ public class AuthService {
         if (userRepository.existsByUsername(req.username())) {
             throw new RuntimeException("Username already taken");
         }
+        if(userRepository.existsByMobile(req.mobile())) {
+        	throw new RuntimeException("Mobile number already exists");
+        }
 
         User user = new User();
 

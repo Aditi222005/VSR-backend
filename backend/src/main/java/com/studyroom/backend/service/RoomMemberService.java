@@ -1,5 +1,8 @@
 package com.studyroom.backend.service;
 
+import java.time.LocalDateTime;
+import java.util.List;
+
 import org.springframework.stereotype.Service;
 
 import com.studyroom.backend.dto.JoinRoomResponse;
@@ -9,7 +12,13 @@ import com.studyroom.backend.entity.User;
 import com.studyroom.backend.repository.RoomMemberRepository;
 import com.studyroom.backend.repository.RoomRepository;
 import com.studyroom.backend.repository.UserRepository;
+import com.studyroom.backend.util.RoomEventType;
 import com.studyroom.backend.util.RoomType;
+import com.studyroom.backend.websocket.dto.LeaveRoomResponse;
+import com.studyroom.backend.websocket.dto.ParticipantDto;
+import com.studyroom.backend.websocket.dto.RoomEvent;
+import com.studyroom.backend.websocket.dto.RoomParticipantsEvent;
+import com.studyroom.backend.websocket.service.WebSocketEventPublisher;
 
 @Service
 public class RoomMemberService {
@@ -17,17 +26,41 @@ public class RoomMemberService {
     private final RoomMemberRepository roomMemberRepository;
     private final RoomRepository roomRepository;
     private final UserRepository userRepository;
+    private final WebSocketEventPublisher eventPublisher;
 
     public RoomMemberService(
             RoomMemberRepository roomMemberRepository,
             RoomRepository roomRepository,
-            UserRepository userRepository) {
+            UserRepository userRepository,
+            WebSocketEventPublisher eventPublisher) {
 
         this.roomMemberRepository = roomMemberRepository;
         this.roomRepository = roomRepository;
         this.userRepository = userRepository;
+        this.eventPublisher=eventPublisher;
     }
+    private void publishParticipantList(Long roomId) {
 
+        List<RoomMember> activeMembers =
+                roomMemberRepository.findByRoomIdAndActiveTrue(roomId);
+
+        List<ParticipantDto> participants =
+                activeMembers.stream()
+                        .map(member -> new ParticipantDto(
+                                member.getUser().getId(),
+                                member.getUser().getUsername()
+                        ))
+                        .toList();
+
+        RoomParticipantsEvent participantsEvent =
+                new RoomParticipantsEvent(
+                        roomId,
+                        participants.size(),
+                        participants
+                );
+
+        eventPublisher.publishParticipants(participantsEvent);
+    }
     public JoinRoomResponse joinPublicRoom(
             Long roomId,
             String principalName) {
@@ -90,8 +123,20 @@ public class RoomMemberService {
 
             RoomMember savedMember =
                     roomMemberRepository.save(existingMember);
+            RoomEvent event = new RoomEvent(
+                    RoomEventType.USER_JOINED,
+                    room.getId(),
+                    user.getId(),
+                    user.getUsername(),
+                    user.getUsername() + " joined the room",
+                    LocalDateTime.now()
+            );
+            eventPublisher.publishRoomEvent(event);
+
+            publishParticipantList(room.getId());
 
             return convertToResponse(savedMember);
+            
         }
 
         // 6. Count active users
@@ -129,6 +174,65 @@ public class RoomMemberService {
                 member.getUser().getUsername(),
                 member.getJoinedAt(),
                 member.isActive()
+        );
+    }
+    public LeaveRoomResponse leavePublicRoom(
+            Long roomId,
+            String principalName) {
+
+        Room room = roomRepository.findById(roomId)
+                .orElseThrow(() ->
+                        new RuntimeException("Room not found"));
+
+        User user = userRepository
+                .findByUsernameOrEmail(
+                        principalName,
+                        principalName
+                )
+                .orElseThrow(() ->
+                        new RuntimeException("User not found"));
+
+        RoomMember member =
+                roomMemberRepository
+                        .findByRoomIdAndUserId(
+                                roomId,
+                                user.getId()
+                        )
+                        .orElseThrow(() ->
+                                new RuntimeException(
+                                        "Membership not found"
+                                ));
+
+        if (!member.isActive()) {
+
+            throw new RuntimeException(
+                    "User has already left this room"
+            );
+
+        }
+
+        member.setActive(false);
+
+        RoomMember savedMember =
+                roomMemberRepository.save(member);
+
+        RoomEvent event = new RoomEvent(
+                RoomEventType.USER_LEFT,
+                room.getId(),
+                user.getId(),
+                user.getUsername(),
+                user.getUsername() + " left the room",
+                LocalDateTime.now()
+        );
+
+        eventPublisher.publishRoomEvent(event);
+        publishParticipantList(room.getId());
+        return new LeaveRoomResponse(
+                room.getId(),
+                room.getName(),
+                user.getId(),
+                user.getUsername(),
+                savedMember.isActive()
         );
     }
 }
