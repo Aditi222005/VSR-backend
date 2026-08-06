@@ -19,13 +19,15 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
                                      FilterChain filterChain) throws ServletException, IOException {
-
+    
         String header = request.getHeader("Authorization");
 
         if (header != null && header.startsWith("Bearer ")) {
             String token = header.substring(7);
+            System.out.println("JWT Token Found");
 
             if (jwtUtil.isTokenValid(token)) {
+            	
                 String email = jwtUtil.extractEmail(token);
                 UserDetails userDetails = userDetailsService.loadUserByUsername(email);
 
@@ -33,9 +35,16 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                         new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
 
                 SecurityContextHolder.getContext().setAuthentication(authToken);
+                System.out.println("Authentication set.");
+            }
+            else {
+            	 System.out.println("Invalid Token");
             }
         }
 
         filterChain.doFilter(request, response);
+        System.out.println("Response Status : " + response.getStatus());
+        System.out.println("============================================");
+        
     }
 }
