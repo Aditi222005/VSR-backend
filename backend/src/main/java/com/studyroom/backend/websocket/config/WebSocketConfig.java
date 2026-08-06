@@ -1,40 +1,39 @@
 package com.studyroom.backend.websocket.config;
 
-import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.messaging.simp.config.ChannelRegistration;
 import org.springframework.messaging.simp.config.MessageBrokerRegistry;
 import org.springframework.web.socket.config.annotation.EnableWebSocketMessageBroker;
 import org.springframework.web.socket.config.annotation.StompEndpointRegistry;
 import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerConfigurer;
-import org.springframework.web.socket.server.support.DefaultHandshakeHandler;
-
-import com.studyroom.backend.security.CustomHandshakeHandler;
-import com.studyroom.backend.security.JwtHandshakeInterceptor;
 
 @Configuration
 @EnableWebSocketMessageBroker
-public class WebSocketConfig implements WebSocketMessageBrokerConfigurer{
-	private final JwtHandshakeInterceptor jwtHandshakeInterceptor;
+public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
-	public WebSocketConfig(
-	        JwtHandshakeInterceptor jwtHandshakeInterceptor) {
+    private final JwtChannelInterceptor jwtChannelInterceptor;
 
-	    this.jwtHandshakeInterceptor = jwtHandshakeInterceptor;
-	}
+    public WebSocketConfig(JwtChannelInterceptor jwtChannelInterceptor) {
+        this.jwtChannelInterceptor = jwtChannelInterceptor;
+    }
 
-	
-	public void registerStompEndpoints(StompEndpointRegistry registry) {
-		System.out.println("Registering STOMP endpoint /ws");
-		registry.addEndpoint("/ws")
-		 .setAllowedOriginPatterns("*")
-         .setAllowedOrigins(
-                "http://localhost:4200"
-               
-        ).withSockJS();
-	}
-	public void configureMessageBroker(MessageBrokerRegistry registry) {
-		registry.enableSimpleBroker("/topic"); //Server → Client broadcasts
-		registry.setApplicationDestinationPrefixes("/app");    //Client → Server messages
-	} 
-	
+    @Override
+    public void registerStompEndpoints(StompEndpointRegistry registry) {
+
+        registry.addEndpoint("/ws")
+                .setAllowedOriginPatterns("*")
+                .withSockJS();
+    }
+
+    @Override
+    public void configureMessageBroker(MessageBrokerRegistry registry) {
+
+        registry.enableSimpleBroker("/topic");
+        registry.setApplicationDestinationPrefixes("/app");
+    }
+
+    @Override
+    public void configureClientInboundChannel(ChannelRegistration registration) {
+        registration.interceptors(jwtChannelInterceptor);
+    }
 }

@@ -38,12 +38,19 @@ public class ChatService {
             ChatMessageRequest request,
             String principalName) {
 
+        System.out.println("========== CHAT SERVICE ==========");
+        System.out.println("Principal = " + principalName);
+        System.out.println("RoomId = " + request.roomId());
+        System.out.println("Message = " + request.message());
+
         // 1. Find room
         Room room = roomRepository.findById(request.roomId())
-                .orElseThrow(() ->
-                        new RuntimeException(
-                                "Room not found"
-                        ));
+                .orElseThrow(() -> {
+                    System.out.println("ROOM NOT FOUND");
+                    return new RuntimeException("Room not found");
+                });
+
+        System.out.println("Room found");
 
         // 2. Find authenticated user
         User user = userRepository
@@ -51,10 +58,12 @@ public class ChatService {
                         principalName,
                         principalName
                 )
-                .orElseThrow(() ->
-                        new RuntimeException(
-                                "User not found"
-                        ));
+                .orElseThrow(() -> {
+                    System.out.println("USER NOT FOUND");
+                    return new RuntimeException("User not found");
+                });
+
+        System.out.println("User found: " + user.getUsername());
 
         // 3. Verify user is an active member
         RoomMember member =
@@ -63,12 +72,17 @@ public class ChatService {
                                 room.getId(),
                                 user.getId()
                         )
-                        .orElseThrow(() ->
-                                new RuntimeException(
-                                        "User is not a room member"
-                                ));
+                        .orElseThrow(() -> {
+                            System.out.println("MEMBER NOT FOUND");
+                            return new RuntimeException(
+                                    "User is not a room member"
+                            );
+                        });
+
+        System.out.println("Member found");
 
         if (!member.isActive()) {
+            System.out.println("Member inactive");
             throw new RuntimeException(
                     "User has left the room"
             );
@@ -84,8 +98,12 @@ public class ChatService {
                         LocalDateTime.now()
                 );
 
+        System.out.println("Publishing chat message...");
+
         // 5. Broadcast message
         eventPublisher.publishChatMessage(response);
+
+        System.out.println("Chat published successfully");
     }
 
 }

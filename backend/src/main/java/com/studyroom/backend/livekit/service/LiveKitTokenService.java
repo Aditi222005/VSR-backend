@@ -25,7 +25,13 @@ public class LiveKitTokenService {
             String username,
             String roomName) {
 
-        
+    	System.out.println("========== LIVEKIT ==========");
+    	System.out.println("API KEY   : " + properties.getApiKey());
+    	System.out.println("API SECRET: " + (properties.getApiSecret() != null ? "Loaded" : "NULL"));
+    	System.out.println("URL       : " + properties.getUrl());
+    	System.out.println("ROOM      : " + roomName);
+    	System.out.println("USER      : " + username);
+    	System.out.println("=============================");
 
         AccessToken token = new AccessToken(
                 properties.getApiKey(),

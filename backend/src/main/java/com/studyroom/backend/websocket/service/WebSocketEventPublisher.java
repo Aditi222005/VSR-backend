@@ -28,10 +28,15 @@ public class WebSocketEventPublisher {
 	public void publishChatMessage(
 	        ChatMessageResponse message) {
 
+	    System.out.println("========== PUBLISH CHAT ==========");
+	    System.out.println("Destination : /topic/rooms/" + message.roomId() + "/chat");
+	    System.out.println("Payload     : " + message);
+
 	    messagingTemplate.convertAndSend(
 	            "/topic/rooms/" + message.roomId() + "/chat",
 	            message
 	    );
 
-	}
-}
+	    System.out.println("convertAndSend completed");
+	    System.out.println("=================================");
+	}}
