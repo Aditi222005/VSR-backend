@@ -235,4 +235,17 @@ public class RoomMemberService {
                 savedMember.isActive()
         );
     }
+    public boolean isUserActiveMember(Long roomId, String principalName) {
+
+        User user = userRepository
+                .findByUsernameOrEmail(principalName, principalName)
+                .orElseThrow(() ->
+                        new RuntimeException("User not found"));
+
+        RoomMember member = roomMemberRepository
+                .findByRoomIdAndUserId(roomId, user.getId())
+                .orElse(null);
+
+        return member != null && member.isActive();
+    }
 }

@@ -95,4 +95,11 @@ public class RoomService {
                 room.isActive()
         );
     }
+    public Room getRoomEntity(Long roomId) {
+
+        return roomRepository.findById(roomId)
+                .orElseThrow(() ->
+                        new RuntimeException(
+                                "Room not found with id: " + roomId));
+    }
 }

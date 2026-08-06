@@ -24,20 +24,17 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer{
 
 	
 	public void registerStompEndpoints(StompEndpointRegistry registry) {
+		System.out.println("Registering STOMP endpoint /ws");
 		registry.addEndpoint("/ws")
-       
-        .setAllowedOriginPatterns("*")
+		 .setAllowedOriginPatterns("*")
          .setAllowedOrigins(
-                "http://localhost:4200",
-                "chrome-extension://lhbjghocjpcoecemiikamjijoonopgll"
-        );;
+                "http://localhost:4200"
+               
+        ).withSockJS();
 	}
 	public void configureMessageBroker(MessageBrokerRegistry registry) {
 		registry.enableSimpleBroker("/topic"); //Server → Client broadcasts
 		registry.setApplicationDestinationPrefixes("/app");    //Client → Server messages
 	} 
-	@Bean
-	public DefaultHandshakeHandler handshakeHandler() {
-	    return new CustomHandshakeHandler();
-	}
+	
 }

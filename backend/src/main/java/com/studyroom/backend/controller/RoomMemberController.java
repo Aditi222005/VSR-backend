@@ -22,23 +22,15 @@ public class RoomMemberController {
         this.roomMemberService = roomMemberService;
     }
 
-    @PostMapping("/public-room/{roomId}/join")
+    @PostMapping("/{roomId}/join")
     public ResponseEntity<JoinRoomResponse> joinPublicRoom(
             @PathVariable Long roomId,
             Principal principal) {
 
-        System.out.println("JOIN ROOM CONTROLLER CALLED");
-        System.out.println("PRINCIPAL = " + principal);
-
-        if (principal == null) {
-            throw new RuntimeException("User is not authenticated");
-        }
-
         JoinRoomResponse response =
                 roomMemberService.joinPublicRoom(
                         roomId,
-                        principal.getName()
-                );
+                        principal.getName());
 
         return ResponseEntity.ok(response);
     }
