@@ -15,6 +15,10 @@ public class ChatMessage {
     @ManyToOne(optional = false)
     @JoinColumn(name = "room_id")
     private Room room;
+    
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "study_session_id")
+    private StudySession studySession;
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "user_id")
@@ -43,6 +47,13 @@ public class ChatMessage {
         this.room = room;
     }
 
+    public StudySession getStudySession() {
+        return studySession;
+    }
+
+    public void setStudySession(StudySession studySession) {
+        this.studySession = studySession;
+    }
     public User getUser() {
         return user;
     }

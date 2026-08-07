@@ -1,6 +1,7 @@
 package com.studyroom.backend.service;
 
 import java.time.LocalDateTime;
+import com.studyroom.backend.entity.StudySession;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -27,17 +28,20 @@ public class RoomMemberService {
     private final RoomRepository roomRepository;
     private final UserRepository userRepository;
     private final WebSocketEventPublisher eventPublisher;
+    private final StudySessionService studySessionService;
 
     public RoomMemberService(
             RoomMemberRepository roomMemberRepository,
             RoomRepository roomRepository,
             UserRepository userRepository,
-            WebSocketEventPublisher eventPublisher) {
+            WebSocketEventPublisher eventPublisher,
+            StudySessionService studySessionService) {
 
         this.roomMemberRepository = roomMemberRepository;
         this.roomRepository = roomRepository;
         this.userRepository = userRepository;
         this.eventPublisher=eventPublisher;
+        this.studySessionService = studySessionService;
     }
     private void publishParticipantList(Long roomId) {
 
@@ -143,6 +147,7 @@ public class RoomMemberService {
         long currentMembers =
                 roomMemberRepository
                         .countByRoomIdAndActiveTrue(roomId);
+        boolean firstMember = (currentMembers == 0);
 
         // 7. Check room capacity
         if (currentMembers >= room.getCapacity()) {
@@ -160,6 +165,9 @@ public class RoomMemberService {
 
         RoomMember savedMember =
                 roomMemberRepository.save(member);
+        if (firstMember) {
+            studySessionService.getOrCreateSession(room);
+        }
 
         return convertToResponse(savedMember);
     }
@@ -215,6 +223,14 @@ public class RoomMemberService {
 
         RoomMember savedMember =
                 roomMemberRepository.save(member);
+        long activeMembers =
+                roomMemberRepository.countByRoomIdAndActiveTrue(roomId);
+
+        if (activeMembers == 0) {
+            StudySession session = studySessionService.getOrCreateSession(room);
+            session.setEndedAt(LocalDateTime.now());
+            studySessionService.save(session);
+        }
 
         RoomEvent event = new RoomEvent(
                 RoomEventType.USER_LEFT,

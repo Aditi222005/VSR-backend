@@ -11,6 +11,8 @@ import com.studyroom.backend.entity.ChatMessage;
 public interface ChatMessageRepository
         extends JpaRepository<ChatMessage, Long> {
 
-    List<ChatMessage> findByRoomIdOrderBySentAtAsc(Long roomId);
+    List<ChatMessage> findByStudySessionIdOrderBySentAtAsc(
+            Long studySessionId
+    );
 
 }

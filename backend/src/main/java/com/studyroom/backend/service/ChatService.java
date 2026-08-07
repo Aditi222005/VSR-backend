@@ -16,14 +16,16 @@ import com.studyroom.backend.repository.UserRepository;
 import com.studyroom.backend.websocket.dto.ChatMessageRequest;
 import com.studyroom.backend.websocket.dto.ChatMessageResponse;
 import com.studyroom.backend.websocket.service.WebSocketEventPublisher;
-
+import com.studyroom.backend.entity.StudySession;
 @Service
 public class ChatService {
 
 	private final RoomRepository roomRepository;
 	private final UserRepository userRepository;
 	private final RoomMemberRepository roomMemberRepository;
+	
 	private final ChatMessageRepository chatMessageRepository;
+	private final StudySessionService studySessionService;
 	private final WebSocketEventPublisher eventPublisher;
 
 	public ChatService(
@@ -31,12 +33,14 @@ public class ChatService {
 	        UserRepository userRepository,
 	        RoomMemberRepository roomMemberRepository,
 	        ChatMessageRepository chatMessageRepository,
+	        StudySessionService studySessionService,
 	        WebSocketEventPublisher eventPublisher) {
 
 	    this.roomRepository = roomRepository;
 	    this.userRepository = userRepository;
 	    this.roomMemberRepository = roomMemberRepository;
 	    this.chatMessageRepository = chatMessageRepository;
+	    this.studySessionService = studySessionService;
 	    this.eventPublisher = eventPublisher;
 	}
 
@@ -95,9 +99,13 @@ public class ChatService {
         }
 
      // Save chat message
+        StudySession studySession =
+                studySessionService.getOrCreateSession(room);
+
         ChatMessage chatMessage = new ChatMessage();
 
         chatMessage.setRoom(room);
+        chatMessage.setStudySession(studySession);
         chatMessage.setUser(user);
         chatMessage.setMessage(request.message());
 
@@ -123,8 +131,17 @@ public class ChatService {
     }
     public List<ChatMessageResponse> getChatHistory(Long roomId) {
 
+        Room room = roomRepository.findById(roomId)
+                .orElseThrow(() -> new RuntimeException("Room not found"));
+
+        StudySession studySession =
+                studySessionService.getOrCreateSession(room);
+        System.out.println("Study Session ID = " + studySession.getId());
+
         return chatMessageRepository
-                .findByRoomIdOrderBySentAtAsc(roomId)
+                .findByStudySessionIdOrderBySentAtAsc(
+                        studySession.getId()
+                )
                 .stream()
                 .map(chat -> new ChatMessageResponse(
                         chat.getRoom().getId(),
