@@ -1,8 +1,11 @@
 package com.studyroom.backend.service;
-
+import com.studyroom.backend.entity.ChatMessage;
+import com.studyroom.backend.repository.ChatMessageRepository;
 import java.time.LocalDateTime;
-
+import java.util.List;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
+
 
 import com.studyroom.backend.entity.Room;
 import com.studyroom.backend.entity.RoomMember;
@@ -17,22 +20,25 @@ import com.studyroom.backend.websocket.service.WebSocketEventPublisher;
 @Service
 public class ChatService {
 
-    private final RoomRepository roomRepository;
-    private final UserRepository userRepository;
-    private final RoomMemberRepository roomMemberRepository;
-    private final WebSocketEventPublisher eventPublisher;
+	private final RoomRepository roomRepository;
+	private final UserRepository userRepository;
+	private final RoomMemberRepository roomMemberRepository;
+	private final ChatMessageRepository chatMessageRepository;
+	private final WebSocketEventPublisher eventPublisher;
 
-    public ChatService(
-            RoomRepository roomRepository,
-            UserRepository userRepository,
-            RoomMemberRepository roomMemberRepository,
-            WebSocketEventPublisher eventPublisher) {
+	public ChatService(
+	        RoomRepository roomRepository,
+	        UserRepository userRepository,
+	        RoomMemberRepository roomMemberRepository,
+	        ChatMessageRepository chatMessageRepository,
+	        WebSocketEventPublisher eventPublisher) {
 
-        this.roomRepository = roomRepository;
-        this.userRepository = userRepository;
-        this.roomMemberRepository = roomMemberRepository;
-        this.eventPublisher = eventPublisher;
-    }
+	    this.roomRepository = roomRepository;
+	    this.userRepository = userRepository;
+	    this.roomMemberRepository = roomMemberRepository;
+	    this.chatMessageRepository = chatMessageRepository;
+	    this.eventPublisher = eventPublisher;
+	}
 
     public void sendMessage(
             ChatMessageRequest request,
@@ -88,6 +94,14 @@ public class ChatService {
             );
         }
 
+     // Save chat message
+        ChatMessage chatMessage = new ChatMessage();
+
+        chatMessage.setRoom(room);
+        chatMessage.setUser(user);
+        chatMessage.setMessage(request.message());
+
+        chatMessageRepository.save(chatMessage);
         // 4. Create response
         ChatMessageResponse response =
                 new ChatMessageResponse(
@@ -104,6 +118,23 @@ public class ChatService {
         eventPublisher.publishChatMessage(response);
 
         System.out.println("Chat published successfully");
+        
+        
+    }
+    public List<ChatMessageResponse> getChatHistory(Long roomId) {
+
+        return chatMessageRepository
+                .findByRoomIdOrderBySentAtAsc(roomId)
+                .stream()
+                .map(chat -> new ChatMessageResponse(
+                        chat.getRoom().getId(),
+                        chat.getUser().getId(),
+                        chat.getUser().getUsername(),
+                        chat.getMessage(),
+                        chat.getSentAt()
+                ))
+                .collect(Collectors.toList());
+
     }
 
 }

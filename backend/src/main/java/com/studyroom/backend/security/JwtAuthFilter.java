@@ -16,10 +16,14 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     @Autowired private JwtUtil jwtUtil;
     @Autowired private CustomUserDetailsService userDetailsService;
 
+    
     @Override
+    
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
                                      FilterChain filterChain) throws ServletException, IOException {
-    
+    	System.out.println("========== JWT FILTER ==========");
+    	System.out.println("URI: " + request.getRequestURI());
+    	System.out.println("Authorization: " + request.getHeader("Authorization"));
         String header = request.getHeader("Authorization");
 
         if (header != null && header.startsWith("Bearer ")) {
@@ -41,6 +45,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             	 System.out.println("Invalid Token");
             }
         }
+        
 
         filterChain.doFilter(request, response);
         System.out.println("Response Status : " + response.getStatus());
