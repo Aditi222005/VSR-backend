@@ -2,7 +2,7 @@ package com.studyroom.backend.websocket.service;
 
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
-
+import com.studyroom.backend.websocket.dto.PomodoroState;
 import com.studyroom.backend.websocket.dto.ChatMessageResponse;
 import com.studyroom.backend.websocket.dto.RoomEvent;
 import com.studyroom.backend.websocket.dto.RoomParticipantsEvent;
@@ -39,4 +39,12 @@ public class WebSocketEventPublisher {
 
 	    System.out.println("convertAndSend completed");
 	    System.out.println("=================================");
+	}
+	public void publishPomodoroState(
+	        PomodoroState state) {
+
+	    messagingTemplate.convertAndSend(
+	            "/topic/rooms/" + state.roomId() + "/pomodoro",
+	            state
+	    );
 	}}
