@@ -135,8 +135,11 @@ public class ChatService {
                 .orElseThrow(() -> new RuntimeException("Room not found"));
 
         StudySession studySession =
-                studySessionService.getOrCreateSession(room);
-        System.out.println("Study Session ID = " + studySession.getId());
+                studySessionService.getActiveSession(room);
+
+        if (studySession == null) {
+            return List.of();
+        }
 
         return chatMessageRepository
                 .findByStudySessionIdOrderBySentAtAsc(

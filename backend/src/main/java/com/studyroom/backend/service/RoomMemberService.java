@@ -124,6 +124,12 @@ public class RoomMemberService {
 
             // Previously left -> join again
             existingMember.setActive(true);
+            long activeMembers =
+                    roomMemberRepository.countByRoomIdAndActiveTrue(roomId);
+
+            if (activeMembers == 1) {
+                studySessionService.getOrCreateSession(room);
+            }
 
             RoomMember savedMember =
                     roomMemberRepository.save(existingMember);
@@ -223,13 +229,16 @@ public class RoomMemberService {
 
         RoomMember savedMember =
                 roomMemberRepository.save(member);
+
         long activeMembers =
                 roomMemberRepository.countByRoomIdAndActiveTrue(roomId);
 
+        System.out.println("===== LEAVE ROOM =====");
+        System.out.println("Active members = " + activeMembers);
+
         if (activeMembers == 0) {
-            StudySession session = studySessionService.getOrCreateSession(room);
-            session.setEndedAt(LocalDateTime.now());
-            studySessionService.save(session);
+            System.out.println("Calling endSession()");
+            studySessionService.endSession(room);
         }
 
         RoomEvent event = new RoomEvent(

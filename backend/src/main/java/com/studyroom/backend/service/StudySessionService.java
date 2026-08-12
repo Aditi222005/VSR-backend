@@ -44,22 +44,36 @@ public class StudySessionService {
 
     public void endSession(Room room) {
 
-        studySessionRepository
-                .findByRoomIdAndActiveTrue(room.getId())
-                .ifPresent(session -> {
+        System.out.println("END SESSION CALLED");
 
-                    session.setActive(false);
+        StudySession session =
+                studySessionRepository
+                        .findByRoomIdAndActiveTrue(room.getId())
+                        .orElse(null);
 
-                    session.setEndedAt(LocalDateTime.now());
+        System.out.println("Found session = " + session);
 
-                    studySessionRepository.save(session);
+        if (session == null) {
+            return;
+        }
 
-                });
+        session.setActive(false);
+        session.setEndedAt(LocalDateTime.now());
+
+        studySessionRepository.saveAndFlush(session);
+
+        System.out.println("Session updated");
     }
 
 	public void save(StudySession session) {
 		// TODO Auto-generated method stub
 		
+	}
+	public StudySession getActiveSession(Room room) {
+
+	    return studySessionRepository
+	            .findByRoomIdAndActiveTrue(room.getId())
+	            .orElse(null);
 	}
 
 }
