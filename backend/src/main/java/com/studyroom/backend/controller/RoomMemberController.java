@@ -1,14 +1,17 @@
 package com.studyroom.backend.controller;
 
 import java.security.Principal;
+import java.util.List;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.studyroom.backend.dto.JoinRoomResponse;
+
 import com.studyroom.backend.service.RoomMemberService;
 import com.studyroom.backend.websocket.dto.LeaveRoomResponse;
 
@@ -46,5 +49,11 @@ public class RoomMemberController {
                 );
 
         return ResponseEntity.ok(response);
+    }
+    
+    @GetMapping("/{roomId}/members")
+    public ResponseEntity<List<JoinRoomResponse>> getRoomMembers(@PathVariable Long roomId){
+    	List<JoinRoomResponse> members=roomMemberService.getRoomMembers(roomId);
+    	return ResponseEntity.ok(members);
     }
 }

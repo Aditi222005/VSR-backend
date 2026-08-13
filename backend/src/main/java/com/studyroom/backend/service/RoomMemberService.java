@@ -6,6 +6,7 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+
 import com.studyroom.backend.dto.JoinRoomResponse;
 import com.studyroom.backend.entity.Room;
 import com.studyroom.backend.entity.RoomMember;
@@ -174,7 +175,16 @@ public class RoomMemberService {
         if (firstMember) {
             studySessionService.getOrCreateSession(room);
         }
+        RoomEvent event = new RoomEvent(
+                RoomEventType.USER_JOINED,
+                room.getId(),
+                user.getId(),
+                user.getUsername(),
+                user.getUsername() + " joined the room",
+                LocalDateTime.now()
+        );
 
+        eventPublisher.publishRoomEvent(event);
         return convertToResponse(savedMember);
     }
 
@@ -229,7 +239,7 @@ public class RoomMemberService {
 
         RoomMember savedMember =
                 roomMemberRepository.save(member);
-
+      
         long activeMembers =
                 roomMemberRepository.countByRoomIdAndActiveTrue(roomId);
 
@@ -260,6 +270,14 @@ public class RoomMemberService {
                 savedMember.isActive()
         );
     }
+
+	public List<JoinRoomResponse> getRoomMembers(Long roomId) {
+		// TODO Auto-generated method stub
+		Room room = roomRepository.findById(roomId).orElseThrow(()->new RuntimeException("Room not found with id: "+roomId));
+		List<RoomMember>activeMembers=roomMemberRepository.findByRoomIdAndActiveTrue(roomId);
+		return activeMembers.stream().map(this::convertToResponse).toList();
+	}
+	
     public boolean isUserActiveMember(Long roomId, String principalName) {
 
         User user = userRepository
@@ -273,4 +291,5 @@ public class RoomMemberService {
 
         return member != null && member.isActive();
     }
+	
 }
